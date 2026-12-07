@@ -1,0 +1,259 @@
+[English](README.md) | **Portugues (Brasil)**
+
+# Documentacao do Balburdia
+
+> **Navegacao Rapida**
+> [Visao Geral](#visao-geral) · [Servidores e Canais](#servidores-e-canais) · [Voz, Video e Audio](#voz-video-e-audio) · [Mensagens, DMs e Perfis](#mensagens-dms-e-perfis) · [Cargos e Moderacao](#cargos-moderacao-e-administracao) · [Seguranca e Privacidade](#seguranca-e-privacidade) · [Aplicativo Desktop](#aplicativo-desktop) · [Sistema de Plugins](#sistema-de-plugins) · [Balburdia Music](#balburdia-music-youtube-e-guia-de-cookies) · [Balburdia Watch](#balburdia-watch-guia-da-api-key-do-jellyfin) · [Indice de Capturas](screenshots/README.md)
+
+---
+
+## Sumario
+
+1. [Visao Geral](#visao-geral)
+2. [Servidores e Canais](#servidores-e-canais)
+3. [Voz, Video e Audio](#voz-video-e-audio)
+4. [Mensagens, DMs e Perfis](#mensagens-dms-e-perfis)
+5. [Cargos, Moderacao e Administracao](#cargos-moderacao-e-administracao)
+6. [Seguranca e Privacidade](#seguranca-e-privacidade)
+7. [Aplicativo Desktop](#aplicativo-desktop)
+8. [Sistema de Plugins](#sistema-de-plugins)
+9. [Balburdia Music (YouTube e Guia de Cookies)](#balburdia-music-youtube-e-guia-de-cookies)
+10. [Balburdia Watch (Guia da API Key do Jellyfin)](#balburdia-watch-guia-da-api-key-do-jellyfin)
+
+---
+
+## Visao Geral
+
+O Balburdia e uma plataforma de comunicacao em tempo real auto-hospedada, pensada para comunidades, grupos de amigos e equipes que querem controle total sobre servidor, arquivos de midia e contas sem depender de plataformas de terceiros ou limites de assinaturas externas.
+
+Principais pilares do projeto:
+
+- **Soberania Total dos Dados:** roda em servidor proprio ou container Docker com banco SQLite local e pasta local de midias/uploads, sem nenhum tipo de telemetria externa.
+- **Tempo Real com Baixa Latencia:** chat via WebSockets combinado com salas de voz, camera e compartilhamento de tela em WebRTC.
+- **Arquitetura Multi-Servidor:** alem do Servidor Oficial da instancia, usuarios podem criar ou entrar em servidores Publicos ou Privados pela barra lateral de servidores.
+- **Web, Mobile e Desktop Windows:** funciona em navegadores desktop e mobile, alem do aplicativo leve dedicado para Windows (construido em Rust com Tauri v2).
+- **Extensivel por Plugins:** gerenciador nativo com catalogo Marketplace, verificacao automatica SHA-256, contas de bot isoladas por servidor e players interativos fixados nos canais de texto.
+- **Interface Bilingue:** suporte completo em Portugues (`pt-BR`) e Ingles (`en-US`) em toda a interface, e-mails, notificacoes e cards de plugins.
+
+![Tela de Login](screenshots/01-login-screen.png)
+
+![Area Principal do Balburdia](screenshots/02-main-workspace.png)
+
+---
+
+## Servidores e Canais
+
+### Servidor Oficial vs. Servidores Customizados
+
+O Balburdia permite gerenciar e alternar entre varios servidores pela barra esquerda (**Server Rail**):
+
+- **Servidor Oficial:** administrado pelo Administrador Root da instancia. Concentra configuracoes globais, seguranca da plataforma, anuncios oficiais e controle de contas.
+- **Servidores Publicos (Customizados):** servidores listados na descoberta publica (respeitando o limite por usuario definido pelo Administrador Root). Qualquer membro autenticado pode encontrar e entrar.
+- **Servidores Privados (Customizados):** servidores ocultos da busca publica, acessiveis apenas por link/codigo de convite gerado pelo dono ou cargo autorizado. Os convites possuem tempo de expiracao e limite maximo de usos configuraveis.
+
+![Criar ou Entrar em Servidor](screenshots/03-create-server.png)
+
+### Categorias, Canais de Texto e Canais de Voz
+
+Dentro de cada servidor, os canais sao organizados em **Categorias** recolhiveis com reordenacao por arrastar e soltar (drag-and-drop):
+
+- **Canais de Texto:** historico completo em tempo real, mensagens fixadas, anexos e suporte a cards interativos de plugins.
+- **Canais de Voz:** salas abertas de audio e video com **Limite de Usuarios (`1` a `99`)** opcional na aba **Visao Geral** do canal (ilimitado por padrao). Quando ha limite configurado, a barra lateral exibe o contador de ocupacao (por exemplo `2/5`). Bots de plugins e administradores nao ocupam vagas do limite.
+- **Canal AFK:** servidores podem definir um canal de voz AFK e tempo de inatividade para mover automaticamente usuarios ausentes.
+- **Troca Limpa de Dispositivo (Single-Device Takeover):** ao entrar em uma chamada por outra aba ou dispositivo, a sessao de voz anterior e substituida de forma limpa sem deixar usuarios duplicados na sala.
+
+### Canais Privados e Permissoes por Canal
+
+Qualquer canal de Texto ou Voz pode ser marcado como **Privado** na aba **Permissoes** das configuracoes do canal:
+
+- **Visibilidade Restrita:** canais privados mostram um icone de cadeado para quem tem acesso e ficam totalmente ocultos para quem nao tem permissao, tanto na listagem REST quanto nos eventos WebSocket em tempo real.
+- **Matriz de 3 Estados:** e possivel configurar permissoes por **Cargo** ou por **Membro Individual** usando tres estados:
+  - **Negar** (bloqueia explicitamente)
+  - **Herdar** (segue a regra superior)
+  - **Permitir** (libera explicitamente)
+- **Ordem de Precedencia:** o acesso segue a regra: **Substituicao de Membro -> Cargo Permitir -> Cargo Negar -> Padrao (`@everyone`) -> Permissao Global do Cargo no Servidor**.
+- **Acesso Garantido:** Administradores Root, Dono do servidor customizado e bots de plugins ativos no servidor mantem acesso garantido para nao ficarem travados fora dos canais.
+
+![Canais Privados e Permissoes por Canal](screenshots/04-private-channels-permissions.png)
+
+---
+
+## Voz, Video e Audio
+
+A comunicacao de voz, webcam e compartilhamento de tela roda em WebRTC e aparece no palco interativo (**Voice Stage**):
+
+- **Controles do Palco:** indicador de fala em tempo real, controle de volume individual por participante, fixar/desafixar qualquer camera ou tela (incluindo atalho com clique duplo), medidor de latencia (ping) e reacoes animadas na chamada.
+- **Camera e Compartilhamento de Tela:** envio de video pela webcam (com indicador visual de camera ativa ao lado do nome na barra lateral) e transmissao de tela ou audio de aplicativo.
+- **Supressao de Ruido por IA:** escolha no lado do cliente entre `Nenhum`, `Padrao`, `RNNoise` ou `DTLN`, alem de selecao de dispositivos de entrada/saida e atalhos de teclado (keybinds) para microfone e audio.
+- **Soundboard Integrado:** envio de clipes de audio com editor visual de recorte (trim), reproducao ao vivo no canal de voz e controle de volume dedicado para efeitos sonoros.
+
+![Palco de Voz com Video e Tela](screenshots/05-voice-stage.png)
+
+![Configuracoes de Voz e Audio](screenshots/06-voice-audio-settings.png)
+
+![Painel do Soundboard](screenshots/07-soundboard.png)
+
+---
+
+## Mensagens, DMs e Perfis
+
+### Chat em Tempo Real
+
+- **Recursos de Mensagem:** responder/citar mensagens especificas, encaminhar mensagens entre canais ou DMs, fixar mensagens com modal de confirmacao, editar/apagar mensagens e reagir com emojis padrao ou emojis customizados do servidor.
+- **Envio de Arquivos e Midias Assinadas:** imagens, videos e arquivos sao salvos localmente e servidos por URLs CDN assinadas com validade configuravel (TTL), respeitando cotas de disco globais e por usuario.
+- **Indicadores Ao Vivo:** indicador de digitacao e contagem de mensagens nao lidas por canal e conversa privada.
+
+### Mensagens Diretas (DMs) e Grupos Privados
+
+- **Conversas 1-para-1 e Grupos:** inicio rapido de DMs individuais ou grupos privados com multiplos membros pela tela inicial.
+- **Chamadas Privadas:** ligacoes de voz e video diretas dentro de DMs ou grupos, com opcao de adicionar mais participantes durante a chamada. *(Contas de bot de plugins sao bloqueadas de receber DMs ou chamadas privadas.)*
+
+![Mensagens Diretas e Grupos Privados](screenshots/08-direct-messages-groups.png)
+
+### Perfis e Presenca
+
+- **Personalizacao de Perfil:** upload e recorte de avatar, banner de perfil, nome de exibicao, biografia e selecao de status (`Online`, `Ausente`, `Nao Perturbar` ou `Invisivel`).
+- **Selos e Atividade:** selos de conta verificada, identificacao de bot (`APP`) e exibicao automatica de jogo ou musica ativa abaixo do nome quando conectado pelo aplicativo Desktop.
+
+![Modal de Perfil de Usuario](screenshots/09-user-profile.png)
+
+---
+
+## Cargos, Moderacao e Administracao
+
+O painel de configuracoes separa claramente o que pertence ao Administrador Root (Servidor Oficial) e ao Dono de Servidores Customizados:
+
+- **Gerenciamento de Cargos:** criacao de cargos com cor, hierarquia de prioridade e permissoes granulares — incluindo `manage_channel_permissions` tanto no servidor Oficial quanto nos Customizados.
+- **Auto-Moderacao e Anti-Spam:** lista de palavras bloqueadas (blacklist) e limitacao automatica contra flood no chat.
+- **Auto-Exclusao (Auto-Delete):** politicas de retencao para apagar mensagens antigas automaticamente.
+- **Banimentos e Contas:** banir/desbanir usuarios, gerenciar contas e limites.
+- **Armazenamento e Processamento:** cotas de upload globais e individuais e configuracao de processamento FFmpeg (`auto` para aceleracao por hardware ou `cpu`) para cortes de audio e midia.
+- **Anuncios e Notas de Versao:** publicacao de avisos globais no sino de notificacoes do topo da tela e historico detalhado de versoes.
+- **Catalogo de Jogos (Desktop):** regras personalizadas para o detector de jogos do aplicativo Windows por nome do executavel (ex.: `cs2.exe`), executavel + titulo da janela (`javaw.exe|Nome do Modpack`) ou titulo da janela (`title:Nome da Janela`).
+
+![Configuracoes de Cargos e Moderacao](screenshots/10-roles-and-moderation.png)
+
+---
+
+## Seguranca e Privacidade
+
+- **Autenticacao em Dois Fatores (2FA / TOTP):** configuracao via QR Code com aplicativos autenticadores e codigos de recuperacao de emergencia nas configuracoes de seguranca da conta.
+- **Envio de E-mails (SMTP) e Verificacao:** suporte a servidor SMTP proprio (com senha criptografada em repouso via AES-256-GCM) para exigir e-mail no cadastro e enviar codigos de 6 digitos de confirmacao.
+- **Protecao Anti-Bot Cloudflare Turnstile:** validacao opcional nas telas de cadastro e login (Site Key e Secret Key armazenada com criptografia AES-256-GCM).
+- **Termos de Uso:** editor de Termos com exigencia de aceite no registro e disparo de notificacao por e-mail quando os termos sao atualizados.
+- **Autogerenciamento de Credenciais:** alteracao de senha e e-mail diretamente nas configuracoes do usuario mediante confirmacao de senha atual.
+
+![Seguranca, 2FA e Configuracoes SMTP](screenshots/11-security-2fa-smtp.png)
+
+---
+
+## Aplicativo Desktop
+
+O aplicativo oficial **Balburdia Desktop** para Windows e desenvolvido em **Rust** com **Tauri v2**, utilizando o motor nativo WebView2 do sistema operacional (~10 MB) sem embutir um navegador inteiro:
+
+- **Conexao Direta:** abre conectado diretamente ao servidor Balburdia configurado, sem barras de endereco.
+- **Bandeja do Sistema (System Tray):** ao fechar a janela no "X", o programa minimiza para a bandeja perto do relogio (`Abrir Balburdia`, `Ocultar`, `Sair`) mantendo o monitoramento ativo.
+- **Notificacoes Nativas e Detector de Jogos:** analisa processos ativos em segundo plano (`sysinfo`), atualiza o status "Jogando ..." em tempo real conforme as regras do Catalogo de Jogos do servidor e exibe avisos de novas atualizacoes do cliente Desktop.
+
+![Aplicativo Desktop Windows](screenshots/12-desktop-app.png)
+
+---
+
+## Sistema de Plugins
+
+O Balburdia conta com um supervisor nativo de plugins que permite ao **Administrador Root** (no Servidor Oficial) e aos **Donos de Servidores Customizados** instalar e gerenciar bots oficiais diretamente pela interface web/desktop, sem mexer no terminal do servidor.
+
+### Como os Plugins Funcionam
+
+1. **Marketplace e Verificacao SHA-256:** os plugins ficam disponiveis em **Configuracoes do Servidor -> Plugins -> Marketplace**. Ao instalar ou atualizar, o servidor baixa o pacote da release oficial no GitHub e valida automaticamente o hash SHA-256 via `checksums.txt`.
+2. **Isolamento por Servidor:** cada servidor que ativa um plugin executa seu proprio processo isolado em loopback local (`127.0.0.1`), protegido por token aleatorio por inicializacao.
+3. **Conta de Bot Dedicada:** cada plugin recebe uma conta de bot propria dentro do servidor (`APP` + selo verificado), com personalizacao de **Nome**, **Avatar**, **Banner** e **Biografia**, alem de acesso garantido ao canal configurado.
+4. **Logs e Controles Ao Vivo:** e possivel ativar/desativar, reiniciar, acompanhar logs em tempo real por servidor (`logs/official/...` ou `logs/custom/<server_id>/...`), limpar logs ou desinstalar com seguranca.
+5. **Seguranca de Credenciais (Segredos):** chaves de API e cookies sao campos write-only (nunca voltam para o navegador depois de salvos), criptografados em repouso no SQLite com **AES-256-GCM**, nunca enviados por variaveis de ambiente e entregues ao processo apenas via HTTP local autenticado apos o healthcheck inicial.
+
+![Marketplace e Gerenciamento de Plugins](screenshots/13-plugins-marketplace.png)
+
+---
+
+## Balburdia Music (YouTube e Guia de Cookies)
+
+O plugin **Balburdia Music (`youtube-music`)** transmite musicas e playlists do YouTube nos canais de voz a partir de um card interativo fixado no canal de texto escolhido.
+
+### Funcionalidades
+
+- **Card Fixado no Canal:** exibe capa da musica, titulo, artista, quem pediu, barra de progresso ao vivo, volume, sala de voz atual e notas de status.
+- **Busca e Fila:** basta enviar o nome da musica ou link do YouTube / YouTube Music / playlist / Mix direto no canal de texto, ou abrir a busca integrada no botao do card.
+- **Controles Completos:** Anterior, Play/Pause, Proxima, Parar, Embaralhar (Shuffle), Repetir (**Desativado / Faixa Atual / Fila**), Volume (`-10% / +10%`) e gerenciamento paginado da fila (tocar agora, subir/descer ordem, remover, limpar).
+- **Automacao e Limpeza:** opcao de apagar automaticamente a mensagem do pedido apos ler, deteccao automatica de runtime JavaScript (`node` ou `deno`) para o `yt-dlp`, e desconexao automatica por inatividade ou sala vazia.
+
+![Card do Balburdia Music](screenshots/14-balburdia-music-card.png)
+
+### Tutorial: Como Configurar Cookies do YouTube (`cookies.txt`) para Musicas +18
+
+O YouTube exige conta autenticada +18 para musicas com **restricao de idade** (`Sign in to confirm your age`) e frequentemente pede verificacao em IPs de VPS/datacenter. Configurar um arquivo `cookies.txt` resolve ambos os casos.
+
+#### Cuidados Importantes
+- **Use uma conta Google/YouTube secundaria (+18)** em vez da sua conta pessoal principal.
+- **Exporte usando uma janela anonima (privada)** e **feche a janela logo apos exportar sem clicar em "Sair"**. Continuar usando a mesma sessao aberta faz o YouTube invalidar/rotacionar os cookies rapidamente.
+
+#### Passo 1: Exportar o arquivo `cookies.txt` (formato Netscape)
+1. Instale uma extensao local de exportacao de cookies no navegador (e habilite a extensao para funcionar em modo anonimo):
+   - **Chrome / Edge / Brave:** *Get cookies.txt LOCALLY*
+   - **Firefox:** *cookies.txt*
+2. Abra uma **janela anonima**, acesse o YouTube e faca login na sua conta +18.
+3. Na mesma aba anonima, acesse `https://www.youtube.com/robots.txt` (evita rotacao imediata de cookie).
+4. Clique no icone da extensao e exporte para `.txt` (`cookies.txt`, comecando com `# Netscape HTTP Cookie File`).
+5. Feche a janela anonima diretamente (sem clicar em "Sair").
+
+#### Passo 2: Enviar no Balburdia
+1. No Balburdia, abra **Configuracoes do Servidor -> Plugins**.
+2. Clique em **Configurar** no **Balburdia Music**.
+3. No campo **Cookies do YouTube (opcional - cookies.txt)**, clique para enviar o arquivo `cookies.txt` ou cole o texto diretamente.
+4. Clique em **Salvar**. O selo muda para **Configurado** (a credencial fica criptografada com AES-256-GCM e nunca volta a ser exibida) e o bot passa a usar os cookies imediatamente sem precisar reiniciar o servidor.
+
+![Configuracao de Cookies no Balburdia Music](screenshots/15-balburdia-music-cookies.png)
+
+---
+
+## Balburdia Watch (Guia da API Key do Jellyfin)
+
+O plugin **Balburdia Watch (`balburdia-watch`)** conecta o Balburdia ao seu proprio servidor **Jellyfin** para transmitir filmes e series na tela da chamada de voz com video H.264 e audio Opus sincronizados em WebRTC.
+
+### Funcionalidades
+
+- **Card Interativo de Cinema:** mostra poster, titulo, codigo do episodio, duracao, barra de tempo interativa (seek), botoes `-15s / +15s`, Anterior/Proximo/Parar, Play/Pause (mantendo o ultimo quadro congelado na tela durante a pausa em vez de tela preta), Volume (`-10% / +10%`) e botao **Repetir** (**Desativado / Repetir 1 / Repetir Fila**).
+- **Catalogo, Temporadas e Auto-Fila:** pelo botao **Catalogo** dentro do proprio card e possivel pesquisar filmes e series do Jellyfin, navegar por temporadas e episodios, adicionar uma temporada inteira na fila ou iniciar qualquer episodio (enfileirando os seguintes automaticamente).
+- **Troca Ao Vivo de Qualidade, FPS, Audio e Legenda:** altere qualidade (`480p`, `720p`, `1080p`, `1080p Alta`), taxa de quadros (`24 fps` ou `30 fps`), faixa de audio e legenda embutida durante a sessao — o video retoma do ponto exato com sincronismo 1x entre audio e imagem.
+- **Privacidade e Seguranca Integradas:**
+  - A **API Key do Jellyfin** e salva criptografada (`AES-256-GCM`) e nunca e enviada aos navegadores.
+  - O FFmpeg le o stream atraves de um proxy HTTP local temporario em `127.0.0.1` dentro do proprio plugin, garantindo que nem a URL do Jellyfin nem a API Key aparecam em linha de comando ou logs.
+  - As capas de filmes e series passam por proxy no backend (`/api/plugins/.../poster`), ocultando o dominio ou IP do seu Jellyfin dos membros da sala.
+  - Servidores customizados exigem HTTPS e bloqueiam enderecos locais/privados (protecao anti-SSRF).
+
+![Card do Balburdia Watch](screenshots/16-balburdia-watch-card.png)
+
+### Tutorial: Como Criar a API Key do Jellyfin e Configurar o Balburdia Watch
+
+#### Passo 1: Gerar uma API Key Dedicada no Jellyfin
+1. Acesse o painel do seu servidor **Jellyfin** com uma conta administradora.
+2. Entre em **Painel (Dashboard) -> Avancado (Advanced) -> Chaves de API (API Keys)**.
+3. Clique no botao **+** para criar uma nova chave.
+4. Em **Nome do Aplicativo (App Name)**, digite `Balburdia Watch` e salve. *(Usar uma chave dedicada permite revogar o acesso isoladamente com 1 clique caso necessario.)*
+5. Copie a chave gerada.
+
+![Criacao da API Key no Jellyfin](screenshots/17-jellyfin-api-key.png)
+
+#### Passo 2: Instalar e Configurar no Balburdia
+1. No Balburdia, acesse **Configuracoes do Servidor -> Plugins -> Marketplace**.
+2. Clique em **Instalar** no plugin **Balburdia Watch** e aguarde ele ficar em execucao.
+3. Clique em **Configurar** no **Balburdia Watch** e preencha:
+   - **Canal de texto do Balburdia Watch:** selecione o canal de texto onde o card do player ficara fixado.
+   - **URL do servidor Jellyfin:** endereco completo do seu Jellyfin (ex.: `https://jellyfin.seudominio.com`). HTTPS e recomendado no servidor oficial e obrigatorio em servidores customizados.
+   - **API Key do Jellyfin:** cole a chave copiada no Passo 1 (apos salvar, ela fica oculta e criptografada no servidor).
+   - **Usuario do Jellyfin (opcional):** deixe vazio para usar o primeiro usuario ativo, ou informe um usuario especifico do Jellyfin para limitar quais bibliotecas aparecem no catalogo.
+   - **Qualidade e FPS padrao:** defina a resolucao inicial (`720p` e `24 fps` sao ideais como padrao leve) e ajuste conforme sua banda/CPU.
+   - **Idioma preferido de audio e legenda:** codigos ISO de 3 letras como `por`, `eng` ou `jpn` (ou `off` para iniciar sem legenda).
+   - **Volume padrao e tempo de inatividade:** ganho inicial (`10%` a `150%`) e tempo em segundos para o bot desconectar quando ficar ocioso ou quando todos sairem da sala de voz.
+4. Clique em **Salvar**. Entre em um canal de voz, clique em **Catalogo** no card fixado no canal de texto do Watch e inicie seu filme ou serie.
+
+![Configuracao do Balburdia Watch](screenshots/18-balburdia-watch-config.png)
