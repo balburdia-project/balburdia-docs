@@ -257,3 +257,4 @@ O plugin **Balburdia Watch (`balburdia-watch`)** conecta o Balburdia ao seu prop
 4. Clique em **Salvar**. Entre em um canal de voz, clique em **Catalogo** no card fixado no canal de texto do Watch e inicie seu filme ou serie.
 
 ![Configuracao do Balburdia Watch](screenshots/18-balburdia-watch-config.png)
+

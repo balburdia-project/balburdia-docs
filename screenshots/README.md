@@ -26,3 +26,4 @@ Salve suas capturas `.png` dentro desta pasta `screenshots/` usando exatamente o
 | `16-balburdia-watch-card.png` | Balburdia Watch | Pinned Balburdia Watch card with catalog or active movie/series / Card do Balburdia Watch com filme/serie ou catalogo aberto |
 | `17-jellyfin-api-key.png` | Balburdia Watch | Jellyfin Dashboard -> Advanced -> API Keys screen / Tela de Chaves de API dentro do painel do Jellyfin |
 | `18-balburdia-watch-config.png` | Balburdia Watch | Balburdia Watch Configure drawer showing Jellyfin URL, API Key, and quality settings / Configuracao do plugin Balburdia Watch |
+
