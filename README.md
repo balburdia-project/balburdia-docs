@@ -3,7 +3,7 @@
 # Balburdia Documentation
 
 > **Quick Navigation**
-> [Overview](#overview) · [Servers & Channels](#servers-and-channels) · [Voice, Video & Audio](#voice-video--audio) · [Messaging, DMs & Profiles](#messaging-dms--profiles) · [Roles & Moderation](#roles-moderation--administration) · [Security & Privacy](#security--privacy) · [Desktop App](#desktop-application) · [Plugin System](#plugin-system) · [Balburdia Music](#balburdia-music-youtube-cookies-guide) · [Balburdia Watch](#balburdia-watch-jellyfin-api-key-guide) · [Screenshots Index](screenshots/README.md)
+> [Overview](#overview) · [Servers & Channels](#servers-and-channels) · [Voice, Video & Audio](#voice-video--audio) · [Messaging, DMs & Profiles](#messaging-dms--profiles) · [Roles & Moderation](#roles-moderation--administration) · [Security & Privacy](#security--privacy) · [Desktop App](#desktop-application) · [Mobile App](#mobile-application-android-apk) · [High Availability](#high-availability-balburdia-ha) · [Plugin System](#plugin-system) · [Balburdia Music](#balburdia-music-youtube-cookies-guide) · [Balburdia Watch](#balburdia-watch-jellyfin-api-key-guide) · [Ecosystem Links](#ecosystem-and-useful-links) · [Screenshots Index](screenshots/README.md)
 
 ---
 
@@ -16,9 +16,12 @@
 5. [Roles, Moderation & Administration](#roles-moderation--administration)
 6. [Security & Privacy](#security--privacy)
 7. [Desktop Application](#desktop-application)
-8. [Plugin System](#plugin-system)
-9. [Balburdia Music (YouTube & Cookies Guide)](#balburdia-music-youtube-cookies-guide)
-10. [Balburdia Watch (Jellyfin API Key Guide)](#balburdia-watch-jellyfin-api-key-guide)
+8. [Mobile Application (Android APK)](#mobile-application-android-apk)
+9. [High Availability (balburdia-HA)](#high-availability-balburdia-ha)
+10. [Plugin System](#plugin-system)
+11. [Balburdia Music (YouTube & Cookies Guide)](#balburdia-music-youtube-cookies-guide)
+12. [Balburdia Watch (Jellyfin API Key Guide)](#balburdia-watch-jellyfin-api-key-guide)
+13. [Ecosystem and Useful Links](#ecosystem-and-useful-links)
 
 ---
 
@@ -31,7 +34,8 @@ Key pillars of the platform:
 - **Full Data Sovereignty:** Runs on your own server or container with a local SQLite database and a local uploads/media directory, with zero external telemetry.
 - **Low-Latency Real-Time Experience:** WebSocket messaging paired with dedicated WebRTC voice rooms, webcam streams, and screen sharing.
 - **Multi-Server Architecture:** Includes the main Official Server alongside user-created Public or Private custom servers, all accessible from the same left Server Rail.
-- **Web, Mobile & Windows Desktop:** Works in desktop and mobile browsers as well as through the dedicated lightweight Windows Desktop client (built with Rust and Tauri v2).
+- **Web, Desktop & Mobile:** Works in desktop and mobile browsers, through the lightweight **Desktop client** for Windows and Linux (Rust and Tauri v2), and through the native **Android APK** client (Kotlin and Jetpack Compose).
+- **Optional High Availability:** Supports multi-server active-passive failover, regional voice SFUs, and zero-downtime updates via the standalone [balburdia-HA](https://github.com/balburdia-project/balburdia-HA) proxy with zero impact on single-server deployments.
 - **Extensible via Plugins:** Native plugin supervisor supporting Marketplace installation, SHA-256 verification, isolated bot accounts, and interactive media players right inside chat channels.
 - **Bilingual Interface:** Complete English (`en-US`) and Portuguese (`pt-BR`) support across the interface, system notifications, emails, and plugin cards.
 
@@ -100,6 +104,7 @@ Balburdia uses WebRTC for real-time voice, webcam video, and screen sharing, ren
 ### Real-Time Chat
 
 - **Interactive Messages:** Reply/quote specific messages, forward messages across channels or DMs, pin important messages with confirmation dialogs, edit/delete messages, and react with standard or server custom emojis.
+- **Polls & Voting:** Create interactive polls inside channels and DMs with single-choice or multiple-choice voting, configurable vote changing, and optional expiration timers.
 - **File Uploads & Signed Media:** Upload images, documents, and media directly to local server storage, served through signed CDN URLs with configurable expiration TTL and strict per-user/global disk quotas.
 - **Unread Tracking & Typing Indicators:** Live typing indicators and unread message counters per channel and DM conversation.
 
@@ -113,7 +118,7 @@ Balburdia uses WebRTC for real-time voice, webcam video, and screen sharing, ren
 ### User Profiles & Presence
 
 - **Profile Customization:** Upload and crop custom avatars, set profile banners, edit display names and bios, and set status (`Online`, `Idle`, `Do Not Disturb`, or `Invisible`).
-- **Badges & Rich Activity:** Verified account badges, bot badges (`APP`), and live game/music activity status displayed beneath usernames when using the Windows Desktop client.
+- **Badges & Rich Activity:** Verified account badges, bot badges (`APP`), live game and Spotify music activity status, and recent **activity history** tracking (games and tracks played) when using the Desktop client.
 
 ![User Profile Modal](screenshots/09-user-profile.png)
 
@@ -149,13 +154,44 @@ Server settings are divided clearly by scope (Official Server admins vs. Custom 
 
 ## Desktop Application
 
-The official **Balburdia Desktop** client for Windows is built with **Rust** and **Tauri v2**, using the native OS WebView2 engine (~10 MB footprint) instead of bundling a full browser:
+The official **Balburdia Desktop** client for **Windows and Linux** is built with **Rust** and **Tauri v2**, using the native OS WebView engine (WebView2 on Windows / WebKitGTK on Linux, ~10 MB footprint) instead of bundling a full browser:
 
 - **Fixed Server Connection:** Connects directly to your configured Balburdia server without URL bars or browser chrome.
-- **System Tray Mode:** Closing the main window minimizes the application to the Windows notification tray (`Open Balburdia`, `Hide`, `Quit`) so notifications and background status stay active.
-- **Native Notifications & Game Activity:** Monitors running processes every few seconds (`sysinfo`) and updates your live game status ("Playing ...") automatically according to the server's Games Catalog rules, alongside desktop update notifications when new versions are released.
+- **System Tray & Status Submenu:** Closing the main window minimizes to the notification tray (`Open Balburdia`, `Hide`, `Quit`) with a quick **Status** submenu (`Online`, `Idle`, `Do Not Disturb`, `Invisible`) synced in real time and in the active interface language.
+- **Startup & Native Notifications:** Optional launch on OS startup (`auto-start`), clickable native Windows toast notifications, external links opening in the system default browser, fixed HTML5 drag-and-drop on WebView2, and built-in release update alerts.
+- **Native Screen Sharing:** Dedicated native screen capture integration on Windows for smoother sharing without intrusive WebView2 share-bar indicators.
+- **Game Detection & Real Executable Icons:** Monitors running processes (`sysinfo`) every few seconds against the server's Games Catalog (supporting `.exe` names, `javaw.exe|Modpack Title` rules, and `title:` matches) and extracts real executable icons automatically in real time.
+- **Spotify Cover Art (GSMTC):** Reads full Windows GSMTC media session thumbnails, detects image format, and compresses artwork to lightweight JPEGs so track covers display reliably.
+- **Official Installers:** [github.com/balburdia-project/balburdia-releases](https://github.com/balburdia-project/balburdia-releases)
 
 ![Windows Desktop Application](screenshots/12-desktop-app.png)
+
+---
+
+## Mobile Application (Android APK)
+
+The official **Balburdia Mobile** client for Android (`br.com.tsnunes.balburdia`) is a lightweight native shell built with **Kotlin** and **Jetpack Compose** that loads the real Balburdia Server interface via `WebView`:
+
+- **Multi-Server Support:** Opens the default server in fullscreen with a collapsible native top bar to switch, add, or remove self-hosted servers (HTTPS or local/LAN HTTP), persisted with DataStore.
+- **WebView Integration:** Persistent cookies and session state, image/file uploads, on-demand microphone and camera permissions for voice and video calls, smooth keyboard resizing (`adjustResize` + `imePadding`), rotation without reloading the active session, and safe external link handling.
+- **Native Bridge:** Exposes `window.BalburdiaAndroid` to integrate native Android capabilities with the web frontend (including future native `MediaProjection` screen sharing).
+- **Built-In Auto-Updater:** Silently checks [balburdia-apk-release](https://github.com/balburdia-project/balburdia-apk-release) via GitHub Releases, compares SemVer versions, downloads the `.apk` with a live progress bar, and launches the native installer via `FileProvider`.
+- **Official APK Releases:** [github.com/balburdia-project/balburdia-apk-release](https://github.com/balburdia-project/balburdia-apk-release)
+
+---
+
+## High Availability (balburdia-HA)
+
+**balburdia-HA** is an optional standalone Go reverse proxy and cluster controller distributed as a single Docker container (`ghcr.io/balburdia-project/balburdia-ha:latest`). It keeps Balburdia Server running across two or more servers/VMs with **zero impact on single-server standalone deployments** (the server-side `/api/ha/*` module stays disabled by default until manually enabled by the Root Administrator, with its pairing token stored outside the database in `ha_config.json`).
+
+- **Automatic Failover & Safe Failback:** Monitors nodes via health checks and triggers instant reactive failover on transport errors or HTTP `502`/`503`/`504` from upstream reverse proxies. Manual switchovers close stale WebSocket connections immediately. When the default server returns healthy, failback syncs newer backup data first before restoring traffic.
+- **Database Topologies:** Supports **`per_node`** (replicates files first and the SQLite snapshot last, after running a passive WAL checkpoint) and **`shared_db`** (skips database cloning and syncs only `uploads/` and `plugins/`).
+- **Change-Driven Sync & Initial Sync Guard:** Automatically syncs backups in the background when checksums or file counts change. Newly added backups in `per_node` mode are blocked from failover until their first full copy (files + DB) finishes cleanly.
+- **Version Guard & Global Analysis:** Blocks cloning between mismatched Balburdia Server versions unless explicitly forced, and analyzes real freshness across nodes via `last_data_at`.
+- **Regional Voice Routing (Multi-SFU) & Live Connection Status:** Assigns specific voice channels to regional servers with automatic fallback if a region fails. Behind the proxy, the **Connection Status** popover displays the real connected server domain and cluster nodes (automatically hidden when running standalone or with only 1 server).
+- **Portainer CE Container Updates:** Integrates with the free Portainer Community Edition API (`X-API-Key`) for per-node updates, **Zero-Downtime Rolling Updates** (backup first, shift traffic, update primary, sync, restore default), optional official-repo auto-update, and a dedicated container update log (`update_logs.json`).
+- **Maintenance Mode & Hardened Admin Panel:** Real proxy-level maintenance mode (`HTTP 503` across HTML, API, and WebSockets with immediate disconnection, scoped to all or selected servers), bilingual UI (`en-US` and `pt-BR`), username/password authentication with IP rate limiting, CSRF/Origin checks, cross-host redirect blocking, optional configurable session timeout, clearable 500-entry events history, and structured Docker logs (`LOG_LEVEL=info|debug`).
+- **Repository:** [github.com/balburdia-project/balburdia-HA](https://github.com/balburdia-project/balburdia-HA)
 
 ---
 
@@ -258,3 +294,16 @@ YouTube blocks unauthenticated datacenter/VPS IPs on certain tracks and strictly
 4. Click **Save**. Join a voice channel in your server, open **Catalog** on the pinned card in your Watch text channel, and start streaming.
 
 ![Balburdia Watch Plugin Configuration](screenshots/18-balburdia-watch-config.png)
+
+---
+
+## Ecosystem and Useful Links
+
+| Component | Description | Link |
+| :--- | :--- | :--- |
+| **Balburdia Server** | Signaling, rooms, and media backend | Private |
+| **Balburdia HA** | High availability proxy, failover, sync, and Portainer CE updater | [balburdia-HA](https://github.com/balburdia-project/balburdia-HA) |
+| **Balburdia Desktop** | Native Windows and Linux client installers | [balburdia-releases](https://github.com/balburdia-project/balburdia-releases) |
+| **Balburdia Mobile** | Android APK releases and auto-updater | [balburdia-apk-release](https://github.com/balburdia-project/balburdia-apk-release) |
+| **Plugins** | Official plugins and Marketplace catalog | [balburdia-plugins](https://github.com/balburdia-project/balburdia-plugins) |
+| **Documentation** | Guides, architecture, and setup tutorials | [balburdia-docs](https://github.com/balburdia-project/balburdia-docs) |
