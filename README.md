@@ -31,7 +31,7 @@ Balburdia is a self-hosted, real-time communication platform built for communiti
 
 Key pillars of the platform:
 
-- **Full Data Sovereignty:** Runs on your own server or container with a local SQLite database and a local uploads/media directory, with zero external telemetry.
+- **Full Data Sovereignty:** Runs on your own server or container with a local SQLite database (default) or optional external PostgreSQL (`DATABASE_DRIVER=postgres` + `DATABASE_URL`), plus a local uploads/media directory, with zero external telemetry.
 - **Low-Latency Real-Time Experience:** WebSocket messaging paired with dedicated WebRTC voice rooms, webcam streams, and screen sharing.
 - **Multi-Server Architecture:** Includes the main Official Server alongside user-created Public or Private custom servers, all accessible from the same left Server Rail.
 - **Web, Desktop & Mobile:** Works in desktop and mobile browsers, through the lightweight **Desktop client** for Windows and Linux (Rust and Tauri v2), and through the native **Android APK** client (Kotlin and Jetpack Compose).
@@ -185,11 +185,11 @@ The official **Balburdia Mobile** client for Android (`br.com.tsnunes.balburdia`
 **balburdia-HA** is an optional standalone Go reverse proxy and cluster controller distributed as a single Docker container (`ghcr.io/balburdia-project/balburdia-ha:latest`). It keeps Balburdia Server running across two or more servers/VMs with **zero impact on single-server standalone deployments** (the server-side `/api/ha/*` module stays disabled by default until manually enabled by the Root Administrator, with its pairing token stored outside the database in `ha_config.json`).
 
 - **Automatic Failover & Safe Failback:** Monitors nodes via health checks and triggers instant reactive failover on transport errors or HTTP `502`/`503`/`504` from upstream reverse proxies. Manual switchovers close stale WebSocket connections immediately. When the default server returns healthy, failback syncs newer backup data first before restoring traffic.
-- **Database Topologies:** Supports **`per_node`** (replicates files first and the SQLite snapshot last, after running a passive WAL checkpoint) and **`shared_db`** (skips database cloning and syncs only `uploads/` and `plugins/`).
+- **Database Topologies:** Supports **`per_node`** (replicates files first and the SQLite snapshot last, after running a passive WAL checkpoint) and **`shared_db`** (skips database cloning and syncs only `uploads/` and `plugins/` — optionally backed by PostgreSQL via `DATABASE_DRIVER=postgres` and `DATABASE_URL` on Balburdia Server). PostgreSQL is **100% optional**: Balburdia runs out-of-the-box on SQLite with zero environment variables required. When using PostgreSQL, versions **14–17** are recommended (`postgres:16-alpine` or `17-alpine`, no extra extensions needed); **12–13** are compatible; **9.5 or older** are not supported.
 - **Change-Driven Sync & Initial Sync Guard:** Automatically syncs backups in the background when checksums or file counts change. Newly added backups in `per_node` mode are blocked from failover until their first full copy (files + DB) finishes cleanly.
 - **Version Guard & Global Analysis:** Blocks cloning between mismatched Balburdia Server versions unless explicitly forced, and analyzes real freshness across nodes via `last_data_at`.
 - **Regional Voice Routing (Multi-SFU) & Live Connection Status:** Assigns specific voice channels to regional servers with automatic fallback if a region fails. Behind the proxy, the **Connection Status** popover displays the real connected server domain and cluster nodes (automatically hidden when running standalone or with only 1 server).
-- **Portainer CE Container Updates:** Integrates with the free Portainer Community Edition API (`X-API-Key`) for per-node updates, **Zero-Downtime Rolling Updates** (backup first, shift traffic, update primary, sync, restore default), optional official-repo auto-update, and a dedicated container update log (`update_logs.json`).
+- **Container Updates (Docker Engine API or Portainer CE):** Choose per node between direct **Docker Engine API** (`/var/run/docker.sock` or HTTP/HTTPS/TCP socket proxy with automatic rollback and preserved envs/volumes/static IPs) or free **Portainer CE** (`X-API-Key`) for per-node updates, **Zero-Downtime Rolling Updates** (backup first, shift traffic, update primary, sync, restore default), optional official-repo auto-update, and a dedicated container update log (`update_logs.json`).
 - **Maintenance Mode & Hardened Admin Panel:** Real proxy-level maintenance mode (`HTTP 503` across HTML, API, and WebSockets with immediate disconnection, scoped to all or selected servers), bilingual UI (`en-US` and `pt-BR`), username/password authentication with IP rate limiting, CSRF/Origin checks, cross-host redirect blocking, optional configurable session timeout, clearable 500-entry events history, and structured Docker logs (`LOG_LEVEL=info|debug`).
 - **Repository:** [github.com/balburdia-project/balburdia-HA](https://github.com/balburdia-project/balburdia-HA)
 
@@ -302,7 +302,7 @@ YouTube blocks unauthenticated datacenter/VPS IPs on certain tracks and strictly
 | Component | Description | Link |
 | :--- | :--- | :--- |
 | **Balburdia Server** | Signaling, rooms, and media backend | Private |
-| **Balburdia HA** | High availability proxy, failover, sync, and Portainer CE updater | [balburdia-HA](https://github.com/balburdia-project/balburdia-HA) |
+| **Balburdia HA** | High availability proxy, failover, sync, and Docker/Portainer updater | [balburdia-HA](https://github.com/balburdia-project/balburdia-HA) |
 | **Balburdia Desktop** | Native Windows and Linux client installers | [balburdia-releases](https://github.com/balburdia-project/balburdia-releases) |
 | **Balburdia Mobile** | Android APK releases and auto-updater | [balburdia-apk-release](https://github.com/balburdia-project/balburdia-apk-release) |
 | **Plugins** | Official plugins and Marketplace catalog | [balburdia-plugins](https://github.com/balburdia-project/balburdia-plugins) |
