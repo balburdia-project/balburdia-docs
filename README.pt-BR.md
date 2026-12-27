@@ -212,16 +212,24 @@ O Balburdia conta com um supervisor nativo de plugins que permite ao **Administr
 
 ---
 
-## Balburdia Music (YouTube e Guia de Cookies)
+## Balburdia Music (Multi-Fonte e Guia de Cookies)
 
-O plugin **Balburdia Music (`youtube-music`)** transmite musicas e playlists do YouTube nos canais de voz a partir de um card interativo fixado no canal de texto escolhido.
+O plugin **Balburdia Music (`youtube-music` v0.3.0)** transmite musicas e playlists nos canais de voz a partir de um card interativo fixado no canal de texto escolhido.
+
+### Fontes Suportadas (Sem Chaves de API)
+
+- **YouTube e YouTube Music:** extracao direta via `yt-dlp` para buscas, videos, links `youtu.be`, playlists e Mixes/Radio (audio + streaming de video opcional na tela).
+- **Spotify, Deezer e Apple Music:** links de musicas, albuns e playlists (incluindo links curtos como `spotify.link`, `spoti.fi`, `deezer.page.link` e `dzr.page.link`). Os metadados (titulo, artista, duracao e capa) entram na fila na hora e cada faixa e localizada no YouTube **sob demanda (lazy)** antes de tocar, com pre-busca em segundo plano da proxima faixa e pontuacao inteligente para evitar covers/remixes/slowed quando nao pedidos.
+- **SoundCloud e Bandcamp:** faixas, `/sets/` do SoundCloud, `/album/` do Bandcamp e links curtos `on.soundcloud.com` via `yt-dlp`.
+- **Streams Diretos de Audio e Radios Online:** reproducao direta via FFmpeg para `.mp3`, `.ogg`, `.opus`, `.aac`, `.m4a`, `.flac`, `.wav`, `.weba`, `.m3u8`, `.pls` e streams HTTP `audio/*` (com leitura de `icy-name`), sem passar pelo `yt-dlp`.
 
 ### Funcionalidades
 
 - **Card Fixado no Canal:** exibe capa da musica, titulo, artista, quem pediu, barra de progresso ao vivo, volume, sala de voz atual e notas de status.
-- **Busca e Fila:** basta enviar o nome da musica ou link do YouTube / YouTube Music / playlist / Mix direto no canal de texto, ou abrir a busca integrada no botao do card.
+- **Busca e Fila:** basta enviar o nome da musica ou link de qualquer fonte suportada direto no canal de texto, ou abrir a busca integrada no botao do card.
 - **Controles Completos:** Anterior, Play/Pause, Proxima, Parar, Embaralhar (Shuffle), Repetir (**Desativado / Faixa Atual / Fila**), Volume (`-10% / +10%`) e gerenciamento paginado da fila (tocar agora, subir/descer ordem, remover, limpar).
 - **Automacao e Limpeza:** opcao de apagar automaticamente a mensagem do pedido apos ler, deteccao automatica de runtime JavaScript (`node` ou `deno`) para o `yt-dlp`, e desconexao automatica por inatividade ou sala vazia.
+- **Documentacao Completa do Plugin:** [balburdia-plugins/plugins/youtube-music/README.md](https://github.com/balburdia-project/balburdia-plugins/blob/main/plugins/youtube-music/README.md)
 
 ![Card do Balburdia Music](screenshots/14-balburdia-music-card.png)
 

@@ -212,16 +212,24 @@ Balburdia includes a native plugin supervisor that lets **Root Administrators** 
 
 ---
 
-## Balburdia Music (YouTube & Cookies Guide)
+## Balburdia Music (Multi-Source & Cookies Guide)
 
-**Balburdia Music (`youtube-music`)** streams YouTube music and playlists directly into your server's voice channels from an interactive player card pinned to a chosen text channel.
+**Balburdia Music (`youtube-music` v0.3.0)** streams music and playlists directly into your server's voice channels from an interactive player card pinned to a chosen text channel.
+
+### Supported Sources (No API Keys Required)
+
+- **YouTube & YouTube Music:** Direct `yt-dlp` extraction for searches, videos, `youtu.be` links, playlists, and Mixes/Radio (audio + optional screen video streaming).
+- **Spotify, Deezer & Apple Music:** Track, album, and playlist links (including short links like `spotify.link`, `spoti.fi`, `deezer.page.link`, `dzr.page.link`). Metadata (title, artist, duration, cover art) is loaded immediately and each track is matched **lazily** on YouTube right before playback (with background pre-fetching of the next track and smart scoring to avoid covers/remixes/slowed edits unless requested).
+- **SoundCloud & Bandcamp:** Tracks, SoundCloud `/sets/`, Bandcamp `/album/`, and `on.soundcloud.com` short links via `yt-dlp`.
+- **Direct Audio Streams & Online Radio:** Direct playback via FFmpeg for `.mp3`, `.ogg`, `.opus`, `.aac`, `.m4a`, `.flac`, `.wav`, `.weba`, `.m3u8`, `.pls`, and HTTP `audio/*` streams (with `icy-name` support), bypassing `yt-dlp`.
 
 ### Features
 
 - **Pinned Player Card:** Shows current track cover art, title, artist, requester, live progress bar, volume level, active voice channel, and status messages.
-- **Search & Queue Controls:** Send a song name, YouTube URL, YouTube Music URL, playlist, or Mix link directly in chat — or click the inline Search button on the card to browse results and queue tracks.
+- **Search & Queue Controls:** Send a song name or link from any supported source directly in chat — or click the inline Search button on the card to browse results and queue tracks.
 - **Playback Controls:** Previous, Play/Pause, Next, Stop, Shuffle, Repeat (**Off / Track / Queue**), Volume (`-10% / +10%`), and paginated queue controls (play now, move up/down, remove, clear).
 - **Room Hygiene:** Optionally auto-deletes user chat command messages after queuing, detects Node.js or Deno JS runtimes automatically for modern `yt-dlp` extraction, and disconnects automatically after a configurable idle/empty-room timeout.
+- **Full Plugin Documentation:** [balburdia-plugins/plugins/youtube-music/README.md](https://github.com/balburdia-project/balburdia-plugins/blob/main/plugins/youtube-music/README.md)
 
 ![Balburdia Music Player Card](screenshots/14-balburdia-music-card.png)
 
