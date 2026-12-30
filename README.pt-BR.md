@@ -3,7 +3,7 @@
 # Documentacao do Balburdia
 
 > **Navegacao Rapida**
-> [Visao Geral](#visao-geral) · [Servidores e Canais](#servidores-e-canais) · [Voz, Video e Audio](#voz-video-e-audio) · [Mensagens, DMs e Perfis](#mensagens-dms-e-perfis) · [Cargos e Moderacao](#cargos-moderacao-e-administracao) · [Seguranca e Privacidade](#seguranca-e-privacidade) · [Aplicativo Desktop](#aplicativo-desktop) · [Aplicativo Movel](#aplicativo-movel-android-apk) · [Alta Disponibilidade](#alta-disponibilidade-balburdia-ha) · [Sistema de Plugins](#sistema-de-plugins) · [Balburdia Music](#balburdia-music-youtube-e-guia-de-cookies) · [Balburdia Watch](#balburdia-watch-guia-da-api-key-do-jellyfin) · [Ecossistema e Links](#ecossistema-e-links-uteis) · [Indice de Capturas](screenshots/README.md)
+> [Visao Geral](#visao-geral) · [Servidores e Canais](#servidores-e-canais) · [Voz, Video e Audio](#voz-video-e-audio) · [Mensagens, DMs e Perfis](#mensagens-dms-e-perfis) · [Cargos e Moderacao](#cargos-moderacao-e-administracao) · [Seguranca e Privacidade](#seguranca-e-privacidade) · [Aplicativo Desktop](#aplicativo-desktop) · [Aplicativo Movel](#aplicativo-movel-android-apk) · [Alta Disponibilidade](#alta-disponibilidade-balburdia-ha) · [Sistema de Plugins](#sistema-de-plugins) · [Balburdia Music](#balburdia-music-multi-fonte-e-guia-de-cookies) · [Balburdia Watch](#balburdia-watch-guia-da-api-key-do-jellyfin) · [Ecossistema e Links](#ecossistema-e-links-uteis) · [Indice de Capturas](screenshots/README.md)
 
 ---
 
@@ -19,7 +19,7 @@
 8. [Aplicativo Movel (Android APK)](#aplicativo-movel-android-apk)
 9. [Alta Disponibilidade (balburdia-HA)](#alta-disponibilidade-balburdia-ha)
 10. [Sistema de Plugins](#sistema-de-plugins)
-11. [Balburdia Music (YouTube e Guia de Cookies)](#balburdia-music-youtube-e-guia-de-cookies)
+11. [Balburdia Music (Multi-Fonte e Guia de Cookies)](#balburdia-music-multi-fonte-e-guia-de-cookies)
 12. [Balburdia Watch (Guia da API Key do Jellyfin)](#balburdia-watch-guia-da-api-key-do-jellyfin)
 13. [Ecossistema e Links Uteis](#ecossistema-e-links-uteis)
 
@@ -54,13 +54,13 @@ O Balburdia permite gerenciar e alternar entre varios servidores pela barra esqu
 - **Servidor Oficial:** administrado pelo Administrador Root da instancia. Concentra configuracoes globais, seguranca da plataforma, anuncios oficiais e controle de contas.
 - **Servidores Publicos (Customizados) e Aba Explorar:** servidores publicos criados por usuarios (respeitando o limite por usuario definido pelo Administrador Root) nao aparecem mais automaticamente na barra lateral de todos. Um botao de bussola (**Explorar Servidores**) logo abaixo do `+` no Server Rail lista apenas comunidades publicas em que voce ainda nao entrou (com busca, contagem de membros, selo verificado e entrada em 1 clique). Mudar um servidor para privado remove-o do Explorar sem expulsar quem ja esta dentro. Usuarios comuns podem sair de qualquer servidor (incluindo o Servidor Oficial, com modal de confirmacao) e voltar quando quiserem pelo Explorar.
 - **Servidores Privados (Customizados):** servidores ocultos da busca publica, acessiveis apenas por link/codigo de convite gerado pelo dono ou cargo autorizado. Os convites possuem tempo de expiracao e limite maximo de usos configuraveis.
-- **Reordenacao Livre no Server Rail:** servidores podem ser arrastados e reordenados livremente com animacao FLIP suave, separando e unificando dinamicamente a moldura azul de servidores verificados.
+- **Reordenacao Livre e Icones sem Margem:** servidores no Server Rail exibem icones preenchendo toda a caixa de ponta a ponta (sem moldura externa acolchoada nem bordas brancas ao redor da foto), mantendo aneis de destaque/verificado e selo no tooltip e cabecalho, e podem ser arrastados e reordenados livremente com animacao FLIP suave.
 
 ![Criar ou Entrar em Servidor](screenshots/03-create-server.png)
 
 ### Categorias, Canais de Texto e Canais de Voz
 
-Dentro de cada servidor, os canais sao organizados em **Categorias** recolhiveis com reordenacao por arrastar e soltar (drag-and-drop):
+Dentro de cada servidor, os canais sao organizados em **Categorias** recolhiveis com animacao deslizante suave ao abrir/fechar e reordenacao por arrastar e soltar (drag-and-drop), alem de destaque deslizante entre canais ativos e transicoes animadas ao mover usuarios entre canais de voz:
 
 - **Canais de Texto:** historico completo em tempo real, mensagens fixadas, anexos e suporte a cards interativos de plugins.
 - **Canais de Voz:** salas abertas de audio e video com **Limite de Usuarios (`1` a `99`)** opcional na aba **Visao Geral** do canal (ilimitado por padrao). Quando ha limite configurado, a barra lateral exibe o contador de ocupacao (por exemplo `2/5`). Bots de plugins e administradores nao ocupam vagas do limite.
@@ -95,7 +95,7 @@ Qualquer canal de Texto ou Voz pode ser marcado como **Privado** na aba **Permis
 A comunicacao de voz, webcam e compartilhamento de tela roda em WebRTC e aparece no palco interativo (**Voice Stage**):
 
 - **Controles do Palco:** indicador de fala em tempo real, controle de volume individual por participante, fixar/desafixar qualquer camera ou tela (incluindo atalho com clique duplo), medidor de latencia (ping) e reacoes animadas na chamada.
-- **Camera e Compartilhamento de Tela:** envio de video pela webcam (com indicador visual de camera ativa ao lado do nome na barra lateral) e transmissao de tela ou audio de aplicativo.
+- **Camera e Compartilhamento de Tela:** envio de video pela webcam (com indicador visual de camera ativa ao lado do nome na barra lateral) e transmissao de tela ou audio de aplicativo. Inclui barra superior unificada com alto contraste nos temas Claro e Escuro e botao de rotacao para paisagem no mobile (`SENSOR_LANDSCAPE`), restaurando automaticamente a orientacao ao sair ou desconectar.
 - **Supressao de Ruido por IA:** escolha no lado do cliente entre `Nenhum`, `Padrao`, `RNNoise` ou `DTLN`, alem de selecao de dispositivos de entrada/saida e atalhos de teclado (keybinds) para microfone e audio.
 - **Soundboard Integrado:** envio de clipes de audio (com permissao granular de adicionar/gerenciar separada da reproducao), editor visual de recorte (trim) ao criar ou editar, reproducao ao vivo no canal de voz e controle de volume dedicado para efeitos sonoros.
 - **Banner de Reconexao de Voz:** ao cair inesperadamente de um canal de voz de servidor (crash ou queda de energia), um banner verde aparece no topo para voltar rapidamente, com animacao suave subindo ao clicar em `Rejoin` ou `Dismiss` em um unico clique.
@@ -115,6 +115,8 @@ A comunicacao de voz, webcam e compartilhamento de tela roda em WebRTC e aparece
 
 - **Recursos de Mensagem:** responder/citar mensagens especificas (pelo icone de resposta ou com **duplo clique na mensagem**, exibindo barra de resposta animada deslizando de baixo para cima e caindo para baixo ao fechar, tanto no chat principal quanto em topicos), encaminhar mensagens entre canais ou DMs, fixar mensagens com modal de confirmacao, editar/apagar mensagens e reagir com emojis padrao ou emojis customizados do servidor.
 - **Lightbox de Midia em Tela Cheia:** visualize imagens em layout flex de 3 faixas onde os botoes superiores (`Copiar Link CDN`, `Baixar`, abrir externo e `X`) e a etiqueta inferior do nome do arquivo nunca ficam cobertos ou esmagados por imagens grandes.
+- **Editor de Fotos Mobile (Pre-visualizar Foto):** fotos capturadas pela camera abrem em modal de previa com botao rapido de **girar 90° em 1 toque** e botao **Editar** completo com recorte interativo livre ou por proporcao (`Livre`, `Original`, `1:1`, `4:3`, `16:9`), rotacao ±90°, espelhamento horizontal/vertical e **Resetar** para a foto original antes do envio.
+- **Reacoes em Portal e Duracao de Audio no Servidor:** o seletor de reacoes renderiza em portal limitado a viewport (sem ser cortado por imagens ou bordas de rolagem) com animacao deslizante ao remover reacoes. A duracao dos audios e calculada no servidor via `ffprobe` e os players usam `preload="none"` para nao interromper musicas tocando em segundo plano.
 - **Enquetes e Votacoes:** criacao de enquetes interativas em canais e DMs com voto unico ou multiplo, opcao de alterar o voto e prazo de expiracao configuravel.
 - **Envio de Arquivos e Midias Assinadas:** imagens, videos e arquivos sao salvos localmente e servidos por URLs CDN assinadas com validade configuravel (TTL), respeitando cotas de disco globais e por usuario.
 - **Indicadores Ao Vivo:** indicador de digitacao e contagem de mensagens nao lidas por canal e conversa privada.
@@ -136,7 +138,7 @@ O Balburdia possui um sistema completo de temas em **Configuracoes de Usuario ->
 
 ### Perfis e Presenca
 
-- **Personalizacao de Perfil:** upload e recorte de avatar, banner de perfil, nome de exibicao, biografia e selecao de status (`Online`, `Ausente`, `Nao Perturbar` ou `Invisivel`).
+- **Personalizacao de Perfil:** upload e recorte de avatar, banner de perfil, nome de exibicao, biografia, selecao de status (`Online`, `Ausente`, `Nao Perturbar` ou `Invisivel`), navegacao por deslize horizontal entre abas nas Configuracoes de Usuario no mobile e gerenciamento de contas salvas pelo **Trocar de Conta (Multi-Conta)** no menu de status e nas Configuracoes.
 - **Selos e Atividade:** selos de conta verificada, identificacao de bot (`APP`), status ao vivo de jogos e musicas do Spotify e **historico de atividades** recentes (jogos e faixas reproduzidas) ao usar o cliente Desktop.
 
 ![Modal de Perfil de Usuario](screenshots/09-user-profile.png)
@@ -161,6 +163,7 @@ O painel de configuracoes separa claramente o que pertence ao Administrador Root
 
 ## Seguranca e Privacidade
 
+- **Troca de Contas / Multi-Conta (ate 5 Contas Salvas):** mantenha ate 5 contas conectadas no mesmo dispositivo e alterne rapidamente pelo menu de status no rodape esquerdo ou pelas Configuracoes de Usuario. Inclui modal animado de **Adicionar Conta** (compativel com senha, 2FA e QR Code sem deslogar ao cancelar), validacao previa do token via `/api/auth/me` com opcao de entrar novamente se a sessao expirou, encerramento limpo de voz/soundboard/WebSocket com recarga de transicao para evitar vazamento de dados entre contas, **Sair** individual trocando automaticamente para a proxima conta valida e **Sair de Todas**.
 - **Card Unificado de Login/Registro e Login via QR Code Bidirecional (PC <-> Celular):** Login e Registro reunidos em um unico card com abas deslizantes suaves e tela de carregamento padrao do Balburdia na inicializacao e ao trocar idioma. Dispositivos logados podem conectar outro aparelho sem digitar senha via **Login por QR Code** (Configuracoes -> Privacidade e Seguranca), com os modos `Mostrar QR` e `Escanear / Codigo` (codigo manual de 8 caracteres), sessao unica de 2 minutos, **compatibilidade total com 2FA** e confirmacao anti-phishing de dispositivo/IP.
 - **Autenticacao em Dois Fatores (2FA / TOTP):** configuracao via QR Code com aplicativos autenticadores e codigos de recuperacao de emergencia nas configuracoes de seguranca da conta.
 - **Envio de E-mails (SMTP) e Verificacao:** suporte a servidor SMTP proprio (com senha criptografada em repouso via AES-256-GCM) para exigir e-mail no cadastro e enviar codigos de 6 digitos de confirmacao.
@@ -194,9 +197,13 @@ O aplicativo oficial **Balburdia Mobile** para Android (`br.com.tsnunes.balburdi
 
 - **Multi-Servidor:** abre o servidor padrao em tela cheia com barra superior nativa retratil para trocar, adicionar ou remover servidores proprios (HTTPS ou HTTP local/LAN), persistidos via DataStore.
 - **Integracao com WebView:** persistencia de cookies e sessao, upload de arquivos/fotos, permissoes sob demanda de microfone e camera em chamadas, ajuste automatico de teclado (`adjustResize` + `imePadding`), rotacao sem recarregar a sessao e abertura segura de links externos.
-- **Camera Interna Nativa (CameraX + ZXing):** substitui o app de camera externo do sistema por uma camera unificada e leve (~2,46 MB de APK) com **leitor de QR Code em tempo real** para login (funciona em HTTPS e HTTP local/LAN sem depender de Google Play Services, com atalho **"Entrar via QR Code"** no Seletor de Servidores) e captura de fotos do chat (mantendo o editor de fotos existente intacto). Inclui toque para focar, zoom por pinca, flash/lanterna e troca de camera.
-- **Sincronizacao de Temas em Tempo Real:** espelha automaticamente o tema ativo do Balburdia (Escuro Padrao, Claro, AMOLED e Estúdio de Temas Personalizados) na barra superior nativa, aba recolhida, Seletor de Servidores, tela de Atualizacoes, overlays, reticulo do QR Code e barras de status/navegacao do Android (incluindo a regiao proxima a camera frontal com contraste adaptativo dos icones).
-- **Bridge Nativa:** expoe `window.BalburdiaAndroid` ao frontend web (integrando leitura nativa de QR Code, sincronizacao de paleta de temas e recursos futuros como compartilhamento de tela via `MediaProjection`).
+- **Camera Interna Nativa (CameraX + ZXing):** substitui o app de camera externo do sistema por uma camera unificada e leve (~2,48 MB de APK) com **leitor de QR Code em tempo real** para login (funciona em HTTPS e HTTP local/LAN sem depender de Google Play Services, com atalho **"Entrar via QR Code"** no Seletor de Servidores) e captura de fotos do chat integrada ao **Editor de Fotos** embutido (recorte, rotacao e espelhamento). Inclui toque para focar, zoom por pinca, flash/lanterna e troca de camera.
+- **Botao e Gesto Voltar Nativos:** intercepta o Voltar do Android para fechar menus, seletores, telas cheias, configuracoes do servidor e do usuario, modais, editor de fotos, troca de contas e gavetas laterais antes de sair do aplicativo (com fallback automatico via DOM para servidores antigos).
+- **Controle Nativo de Orientacao de Tela:** expoe `setScreenOrientation` / `getScreenOrientation` permitindo rotacao para paisagem (`SENSOR_LANDSCAPE`) durante compartilhamento de tela e tela cheia mesmo com a rotacao automatica do Android desligada, restaurando a orientacao automaticamente ao sair, desconectar, reiniciar o WebView ou trocar de servidor.
+- **Downloads Nativos via MediaStore:** intercepta downloads (`hasNativeDownload` / `downloadFile` / `saveBase64File`) para salvar imagens, videos e anexos diretamente nas pastas `Downloads` ou `Pictures` do aparelho.
+- **Sem Interrupcao de Musica em Segundo Plano:** adia a sondagem de microfone/dispositivos de audio ate ser solicitada pelo usuario, garantindo que abrir o APK nao corte reproducao Bluetooth A2DP em players externos.
+- **Sincronizacao de Temas em Tempo Real:** espelha automaticamente o tema ativo do Balburdia (Escuro Padrao, Claro, AMOLED e Estudio de Temas Personalizados) na barra superior nativa, aba recolhida, Seletor de Servidores, tela de Atualizacoes, overlays, reticulo do QR Code e barras de status/navegacao do Android (incluindo a regiao proxima a camera frontal com contraste adaptativo dos icones).
+- **Bridge Nativa:** expoe `window.BalburdiaAndroid` ao frontend web (integrando leitura nativa de QR Code, downloads via `MediaStore`, controle de orientacao de tela, sincronizacao de paleta de temas e recursos futuros como compartilhamento de tela via `MediaProjection`).
 - **Auto-Updater Integrado:** verifica silenciosamente novas versoes em [balburdia-apk-release](https://github.com/balburdia-project/balburdia-apk-release) via GitHub Releases, compara SemVer, baixa o `.apk` com barra de progresso e abre o instalador nativo via `FileProvider`.
 - **Releases Oficiais do APK:** [github.com/balburdia-project/balburdia-apk-release](https://github.com/balburdia-project/balburdia-apk-release)
 
